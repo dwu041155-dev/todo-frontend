@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待办事项 · 一人公司</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; background: #f9f9f9; }
+        .card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { margin-top: 0; }
+        .input-group { display: flex; gap: 8px; margin-bottom: 24px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+        button { padding: 10px 20px; background: #0070f3; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        button:hover { background: #005cc5; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li { padding: 12px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .todo-text { flex: 1; }
+        .delete-btn { background: #ff4d4f; padding: 4px 12px; font-size: 14px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>📋 待办清单</h1>
+    <div class="input-group">
+        <input type="text" id="todoInput" placeholder="写一个待办…">
+        <button onclick="addTodo()">添加</button>
+    </div>
+    <ul id="todoList"></ul>
+</div>
+
+<script>
+    // 🔧 重要：这里要改成你部署后的后端地址（例如 https://你的后端.onrender.com）
+    const API_BASE = 'https://你的后端地址';   // ← 部署后替换
+
+    // 获取并渲染所有待办
+    async function fetchTodos() {
+        const res = await fetch(`${API_BASE}/todos`);
+        const todos = await res.json();
+        renderTodos(todos);
+    }
+
+    // 添加待办
+    async function addTodo() {
+        const input = document.getElementById('todoInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const res = await fetch(`${API_BASE}/todos`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text })
+        });
+
+        if (res.ok) {
+            input.value = '';
+            fetchTodos();   // 刷新列表
+        } else {
+            alert('添加失败，请稍后重试');
+        }
+    }
+
+    // 渲染列表（简单起见，只显示文本，你可以自己加删除功能）
+    function renderTodos(todos) {
+        const list = document.getElementById('todoList');
+        list.innerHTML = '';
+        todos.forEach(todo => {
+            const li = document.createElement('li');
+            const span = document.createElement('span');
+            span.className = 'todo-text';
+            span.textContent = todo.text;
+            li.appendChild(span);
+            // 删除按钮（可选）
+            const delBtn = document.createElement('button');
+            delBtn.textContent = '删除';
+            delBtn.className = 'delete-btn';
+            delBtn.onclick = () => deleteTodo(todo.id);
+            li.appendChild(delBtn);
+            list.appendChild(li);
+        });
+    }
+
+    // 删除待办（扩展功能，后端需要增加 DELETE 路由，本示例未实现，可留作作业）
+    async function deleteTodo(id) {
+        // 本示例后端暂未实现 DELETE，你可以自己尝试扩展
+        alert('删除功能可自行扩展后端 DELETE /todos/:id');
+    }
+
+    // 页面加载时获取数据
+    fetchTodos();
+</script>
+</body>
+</html>
